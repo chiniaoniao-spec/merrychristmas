@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="description" content="回答 10 个问题，即刻装饰你的专属广播剧圣诞树。把 2026 年听过的剧、喜欢的声音，挂到圣诞树上。" />
+<meta name="description" content="回答 9 个问题，即刻装饰你的专属广播剧圣诞树。把 2026 年听过的剧、喜欢的声音，挂到圣诞树上。" />
 <meta property="og:title" content="广播剧人的圣诞树" />
 <title>广播剧人的圣诞树</title>
 <style>
@@ -36,7 +36,7 @@ body{
 .serif{font-family:"Songti SC","STSong","SimSun",serif}
 
 /* 桌面端：居中竖版卡片；手机端：铺满 */
-#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+#snow{position:fixed;inset:0;z-index:2;pointer-events:none}
 #app{
   position:relative;z-index:1;
   min-height:100vh;
@@ -204,7 +204,8 @@ h1.title{
   font-size:15px;letter-spacing:.12em;color:var(--ink);margin:16px 0 2px;
 }
 .tree-svg text{pointer-events:none}
-.hit{cursor:pointer;transition:transform .2s ease}
+.hit{cursor:grab;transition:filter .2s ease;touch-action:none}
+.hit:active{cursor:grabbing}
 .hit:hover{filter:drop-shadow(0 2px 6px rgba(74,70,66,.18))}
 
 /* toast */
@@ -249,7 +250,7 @@ h1.title{
     </div>
     <div class="spacer" style="min-height:14px"></div>
     <button class="btn btn-primary" id="go-intro">开始装饰</button>
-    <p class="foot-note">剧集信息参考剧脉 DramaPulse</p>
+    <p class="foot-note">版权归@弥兔文化所有·仅供娱乐</p>
   </section>
 
   <!-- ================= 2. 引导页 ================= -->
@@ -257,7 +258,7 @@ h1.title{
     <div class="eyebrow">装饰指南</div>
     <div class="guide-body">
       <p class="guide-line">回答以下问题，<br />即刻装饰你的“圣诞树”</p>
-      <p class="guide-desc">共 10 题，约 2 分钟。部分题目可上传图片，上传的图片会变成树上的灯球或星星。</p>
+      <p class="guide-desc">共 9 题，约 2 分钟。部分题目可上传图片，上传的图片会变成树上的灯球或星星。</p>
       <div class="guide-icons" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="#A8B5C4" stroke-width="1.5" stroke-linecap="round">
           <rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/>
@@ -302,7 +303,7 @@ h1.title{
       <button class="btn btn-ghost" id="btn-again">重新装饰</button>
       <button class="btn btn-primary" id="btn-save">保存图片</button>
     </div>
-    <p class="result-foot">好一棵美丽的圣诞树！</p>
+    <p class="result-foot">©️弥兔文化</p>
   </section>
 
 </div>
@@ -343,6 +344,7 @@ const EMPTY = {
   q6t: "", q6img: null,
   q7t: "", q7img: null,
   q8t: "", q8img: null,
+  q8c: "",
   q9: "",
   q10: "",
   skipped: [],   // 跳过的题号
@@ -467,7 +469,7 @@ const PAL_ORDER = ["classic", "pink", "macaron", "silver", "retro"];
 const QS = [
   {
     n: 1, type: "choiceOther", title: "2026年你最喜欢听的一部广播剧是？",
-    opts: ["触礁", "星期天的病人", "重置年", "冬日迟", "使坏", "其他（可自行填写）"],
+    opts: ["触礁", "星期天的病人", "重置年", "冬日迟", "其他（可自行填写）"],
     otherHint: "请输入剧名", upload: 1, uploadHint: "上传这部剧的海报，它会变成树顶的星星",
   },
   {
@@ -477,12 +479,11 @@ const QS = [
   },
   { n: 3, type: "chips", title: "你对哪个配音演员更有好感？（至多填写5位）", max: 5, upload: 5, uploadHint: "可为每位 CV 上传一张图，变成一颗灯球" },
   { n: 4, type: "text", title: "2026年追剧体验最好的是哪一部剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传海报，会做成姜饼人挂件上的徽章" },
-  { n: 5, type: "text", title: "2026年听到最让你开心的是哪一部剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传图片，贴在礼物盒上" },
-  { n: 6, type: "text", title: "圣诞月在听的是什么剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传图片，做成拐杖糖上的圆徽章" },
-  { n: 7, type: "text", title: "2027年最期待哪位配音演员上线新剧？", placeholder: "填写 CV 名字", upload: 1, uploadHint: "上传头像，嵌进那颗许愿星" },
-  { n: 8, type: "text", title: "圣诞节必听的剧集是？", placeholder: "填写剧名", upload: 1, uploadHint: "上传封面，挂在铃铛下的小圆牌" },
-  { n: 9, type: "palette", title: "喜欢什么配色的圣诞树？" },
-  { n: 10, type: "nick", title: "请填写您的昵称，生成专属你的广播剧圣诞树。", placeholder: "例如：小满" },
+  { n: 5, type: "text", title: "圣诞月在听的是什么剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传图片，做成拐杖糖上的圆徽章", key: "q6" },
+  { n: 6, type: "text", title: "2027年最期待哪位配音演员上线新剧？", placeholder: "填写 CV 名字", upload: 1, uploadHint: "上传头像，嵌进那颗许愿星", key: "q7" },
+{ n: 7, type: "choiceOther", title: "圣诞节必听的剧集是？", opts: ["使坏", "触礁", "重置年", "冬日迟", "星期天的病人", "其他（可自行填写）"], otherHint: "请输入剧名", upload: 1, uploadHint: "上传封面，挂在铃铛下的小圆牌", key: "q8" },
+   { n: 8, type: "palette", title: "喜欢什么配色的圣诞树？" }, 
+  { n: 9, type: "nick", title: "请填写您的昵称，生成专属你的广播剧圣诞树。", placeholder: "例如：冬至" },
 ];
 
 /* ---------------------- 5. 画面切换 ---------------------- */
@@ -533,8 +534,8 @@ let idx = 0;
 
 function renderQuestion() {
   const q = QS[idx];
-  $("#q-progress-text").textContent = `第 ${q.n} / 10 题`;
-  $("#q-progress-fill").style.width = `${(q.n / 10) * 100}%`;
+  $("#q-progress-text").textContent = `第 ${q.n} / ${QS.length} 题`;
+  $("#q-progress-fill").style.width = `${(q.n / QS.length) * 100}%`;
   $("#q-prev").style.visibility = idx === 0 ? "hidden" : "visible";
   $("#q-next").textContent = idx === QS.length - 1 ? "装饰我的圣诞树" : "下一题";
 
@@ -548,7 +549,7 @@ function renderQuestion() {
   const body = $("#q-body");
 
   if (q.type === "choice" || q.type === "choiceOther") {
-    const key = q.n === 1 ? "q1c" : "q2";
+  const key = q.key ? `${q.key}c` : (q.n === 1 ? "q1c" : "q2");
     const cur = A[key];
     q.opts.forEach((label, i) => {
       const b = document.createElement("button");
@@ -559,7 +560,7 @@ function renderQuestion() {
         A[key] = label;
         Array.from(body.querySelectorAll(".opt")).forEach((el) => el.classList.remove("sel"));
         b.classList.add("sel");
-        if (q.type === "choiceOther") toggleOther(q, body);
+      if (q.type === "choiceOther") toggleOther(q, body, key);
         saveState();
       };
       body.appendChild(b);
@@ -568,10 +569,10 @@ function renderQuestion() {
       const anchor = document.createElement("div");
       anchor.id = "other-anchor";
       body.appendChild(anchor);
-      toggleOther(q, body);
+      toggleOther(q, body, key);
     }
     if (q.hint) body.insertAdjacentHTML("beforeend", `<p class="q-hint">${esc(q.hint)}</p>`);
-    if (q.upload) body.appendChild(uploadBlock("q1img", q.uploadHint));
+    if (q.upload) body.appendChild(uploadBlock(`${q.key || "q1"}img`, q.uploadHint));
   }
 
   if (q.type === "chips") {
@@ -612,7 +613,7 @@ function renderQuestion() {
   }
 
   if (q.type === "text") {
-    const key = `q${q.n}t`;
+    const key = `${q.key || `q${q.n}`}t`;
     body.innerHTML = `<input class="field" id="q-text" placeholder="${esc(q.placeholder || "填写剧名")}" value="${esc(A[key] || "")}" maxlength="30" />`;
     $("#q-text").oninput = (e) => { A[key] = e.target.value.trim(); saveState(); };
     body.appendChild(uploadBlock(`q${q.n}img`, q.uploadHint));
@@ -648,19 +649,19 @@ function renderQuestion() {
 }
 
 /* Q1 选择「其他（可自行填写）」时展开文本框 */
-function toggleOther(q, body) {
+function toggleOther(q, body, key = "q1c") {
   const exist = body.querySelector("#other-wrap");
-  const need = A.q1c === "其他（可自行填写）";
+  const need = A[key] === "其他（可自行填写）";
   if (need && !exist) {
     const div = document.createElement("div");
     div.id = "other-wrap";
     div.style.margin = "2px 0 10px";
-    div.innerHTML = `<input class="field" id="q1-other" placeholder="${esc(q.otherHint)}" value="${esc(A.q1t || "")}" maxlength="30" />`;
+    div.innerHTML = `<input class="field" id="q1-other" placeholder="${esc(q.otherHint)}" value="${esc(A[`${q.key || "q1"}t`] || "")}" maxlength="30" />`;
     // 固定插到选项之后的锚点容器里，不依赖上传区位置
     const anchor = body.querySelector("#other-anchor");
     if (anchor) anchor.appendChild(div);
     else body.insertBefore(div, body.firstChild);
-    $("#q1-other").oninput = (e) => { A.q1t = e.target.value.trim(); saveState(); };
+    $("#q1-other").oninput = (e) => { A[`${q.key || "q1"}t`] = e.target.value.trim(); saveState(); };
     $("#q1-other").focus();
   } else if (!need && exist) {
     exist.remove();
@@ -999,10 +1000,10 @@ const SLOTS = {
 
 /* 补充小挂饰的位置：围绕树枝分布，尽量避开主要造型。 */
 const FILLER_SLOTS = [
-  {x:132,y:132},{x:222,y:145},{x:105,y:185},{x:252,y:191},
-  {x:145,y:218},{x:214,y:232},{x:118,y:270},{x:238,y:288},
-  {x:158,y:309},{x:204,y:327},{x:129,y:345},{x:230,y:350},
-  {x:178,y:185},{x:180,y:276},{x:95,y:312},{x:265,y:245},
+  {x:145,y:126},{x:215,y:136},{x:124,y:173},{x:236,y:181},
+  {x:151,y:208},{x:207,y:218},{x:112,y:252},{x:247,y:263},
+  {x:153,y:285},{x:210,y:296},{x:128,y:326},{x:232,y:333},
+  {x:180,y:158},{x:180,y:248},{x:165,y:338},{x:195,y:178},
 ];
 
 function buildItems() {
@@ -1039,10 +1040,6 @@ function buildItems() {
   if (A.q4t && !A.skipped.includes(4)) {
     items.push(gingerNode(SLOTS.ginger.x, SLOTS.ginger.y, pal, A.q4img, A.q4t, `Q4 · 追剧体验最好：${A.q4t}`));
   }
-  /* Q5 → 礼物盒 */
-  if (A.q5t && !A.skipped.includes(5)) {
-    items.push(giftNode(SLOTS.gift.x, SLOTS.gift.y, pal, A.q5img, A.q5t, `Q5 · 最开心：${A.q5t}`));
-  }
   /* Q6 → 拐杖糖 */
   if (A.q6t && !A.skipped.includes(6)) {
     items.push(caneNode(SLOTS.cane.x, SLOTS.cane.y, pal, A.q6img, A.q6t, `Q6 · 圣诞月正在听：${A.q6t}`));
@@ -1052,31 +1049,35 @@ function buildItems() {
     items.push(wishNode(SLOTS.wish.x, SLOTS.wish.y, pal, A.q7img, A.q7t, `Q7 · 2027 期待：${A.q7t}`));
   }
   /* Q8 → 铃铛 */
-  if (A.q8t && !A.skipped.includes(8)) {
-    items.push(bellNode(SLOTS.bell.x, SLOTS.bell.y, pal, A.q8img, A.q8t, `Q8 · 圣诞必听：${A.q8t}`));
+  const q8Val = A.q8c === "其他（可自行填写）" ? (A.q8t || "") : (A.q8c || "");
+  if (q8Val && !A.skipped.includes(8)) {
+    items.push(bellNode(SLOTS.bell.x, SLOTS.bell.y, pal, A.q8img, q8Val, `Q8 · 圣诞必听：${q8Val}`));
   }
 
-  /* 树枝装饰补位：答案较少时重复已填写内容，空白位则放彩球、星星和雪花。 */
-  const answerSeeds = [
-    q1Val,
-    ...(A.q3n || []).filter(Boolean).slice(0, 5),
-    A.q4t, A.q5t, A.q6t, A.q7t, A.q8t,
-  ].filter((value) => value && String(value).trim());
-  const fillerCount = 12;
+  const answersWithText = [q1Val, ...names, A.q4t, A.q6t, A.q7t, q8Val];
+  if (answersWithText.some((value) => String(value || "").includes("触礁"))) {
+    // 选择或填写的任一答案提到“触礁”，就在树冠右下枝条上加一只小企鹅。
+    const x = 268, y = 325;
+    items.push(`<g class="hit" data-tip="触礁彩蛋：小企鹅"><ellipse cx="${x}" cy="${y}" rx="8" ry="11" fill="#4D5960" stroke="#FFFDFA" stroke-width="1"/><ellipse cx="${x}" cy="${y + 2}" rx="4.7" ry="7" fill="#FFFDFA"/><circle cx="${x - 2}" cy="${y - 3}" r=".8" fill="#fff"/><circle cx="${x + 2}" cy="${y - 3}" r=".8" fill="#fff"/><path d="M ${x - 1} ${y} l 4 1" stroke="#D2A65F" stroke-width="1.4"/><path d="M ${x - 7} ${y + 1} q 7 4 14 0" fill="none" stroke="#C77D5B" stroke-width="2"/><path d="M ${x - 3} ${y + 11} h 2 M ${x + 1} ${y + 11} h 2" stroke="#D2A65F" stroke-width="1.4"/></g>`);
+  }
+
+  /* 树枝填入轻巧的圣诞彩球、星星、雪花、雪人和企鹅。 */
+  const fillerCount = 16;
   for (let i = 0; i < fillerCount; i++) {
     const s = FILLER_SLOTS[i];
     const color = pal.balls[i % pal.balls.length];
-    if (answerSeeds.length) {
-      const value = answerSeeds[i % answerSeeds.length];
-      items.push(ballNode(s.x, s.y, 8, color, null, value, `树枝装饰：${value}`, `filler-${i}`));
-    } else {
-      const mark = i % 3;
+    {
+      const mark = i % 5;
       if (mark === 0) {
-        items.push(`<path class="hit" data-tip="圣诞装饰：星星" d="${starPath(s.x, s.y, 8, 3.5)}" fill="${pal.accent}" stroke="#FFFDFA" stroke-width="1" />`);
+        items.push(ballNode(s.x, s.y, 8, color, null, "", "圣诞装饰：彩球", `filler-${i}`));
       } else if (mark === 1) {
-        items.push(`<circle class="hit" data-tip="圣诞装饰：彩灯球" cx="${s.x}" cy="${s.y}" r="7" fill="${color}" stroke="#FFFDFA" stroke-width="1.5" />`);
+        items.push(`<path class="hit" data-tip="圣诞装饰：星星" d="${starPath(s.x, s.y, 8, 3.5)}" fill="${pal.accent}" stroke="#FFFDFA" stroke-width="1" />`);
+      } else if (mark === 2) {
+        items.push(`<g class="hit" data-tip="圣诞装饰：雪花">${snowFlake(s.x, s.y, 7)}</g>`);
+      } else if (mark === 3) {
+        items.push(`<g class="hit" data-tip="圣诞装饰：雪人"><circle cx="${s.x}" cy="${s.y + 3}" r="5.5" fill="#FFFDFA" stroke="#A8B5C4" stroke-width=".8"/><circle cx="${s.x}" cy="${s.y - 3}" r="3.8" fill="#FFFDFA" stroke="#A8B5C4" stroke-width=".8"/><circle cx="${s.x - 1.2}" cy="${s.y - 4}" r=".5" fill="#4A4642"/><circle cx="${s.x + 1.2}" cy="${s.y - 4}" r=".5" fill="#4A4642"/><path d="M ${s.x} ${s.y - 2.5} l 3 1" stroke="#C77D5B" stroke-width=".8"/></g>`);
       } else {
-        items.push(snowFlake(s.x, s.y, 7));
+        items.push(`<g class="hit" data-tip="圣诞装饰：小企鹅"><ellipse cx="${s.x}" cy="${s.y}" rx="5.5" ry="7" fill="#4D5960"/><ellipse cx="${s.x}" cy="${s.y + 1}" rx="3.2" ry="4.5" fill="#FFFDFA"/><circle cx="${s.x - 1.5}" cy="${s.y - 1.5}" r=".6" fill="#fff"/><circle cx="${s.x + 1.5}" cy="${s.y - 1.5}" r=".6" fill="#fff"/><path d="M ${s.x - 1} ${s.y + 7} h 2" stroke="#D2A65F" stroke-width="1.2"/></g>`);
       }
     }
   }
@@ -1095,6 +1096,30 @@ function renderResult() {
 
   const svg = $("#result-tree");
   svg.innerHTML = treeSVG({ pal, items: items.concat([styleBitsHtml || ""]), nick });
+  enableOrnamentDragging(svg);
+}
+
+function enableOrnamentDragging(svg) {
+  let active = null;
+  const point = (event) => {
+    const p = svg.createSVGPoint(); p.x = event.clientX; p.y = event.clientY;
+    return p.matrixTransform(svg.getScreenCTM().inverse());
+  };
+  svg.querySelectorAll(".hit").forEach((el) => {
+    el.addEventListener("pointerdown", (event) => {
+      active = { el, p: point(event), dx: 0, dy: 0 };
+      const m = el.getAttribute("transform")?.match(/translate\(([-.\d]+)[ ,]+([-.\d]+)\)/);
+      if (m) { active.dx = Number(m[1]); active.dy = Number(m[2]); }
+      el.setPointerCapture?.(event.pointerId); event.preventDefault();
+    });
+    el.addEventListener("pointermove", (event) => {
+      if (!active || active.el !== el) return;
+      const p = point(event), dx = active.dx + p.x - active.p.x, dy = active.dy + p.y - active.p.y;
+      el.setAttribute("transform", `translate(${dx} ${dy})`);
+    });
+    el.addEventListener("pointerup", () => { active = null; });
+    el.addEventListener("pointercancel", () => { active = null; });
+  });
 }
 
 /* 首页静态小树（不放用户数据的装饰，只有彩灯与雪花） */
