@@ -342,8 +342,8 @@ const EMPTY = {
   q5t: "", q5img: null,
   q6t: "", q6img: null,
   q7t: "", q7img: null,
-  q8: "",
-  q9t: "", q9img: null,
+  q8t: "", q8img: null,
+  q9: "",
   q10: "",
   skipped: [],   // 跳过的题号
 };
@@ -480,8 +480,8 @@ const QS = [
   { n: 5, type: "text", title: "2026年听到最让你开心的是哪一部剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传图片，贴在礼物盒上" },
   { n: 6, type: "text", title: "圣诞月在听的是什么剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传图片，做成拐杖糖上的圆徽章" },
   { n: 7, type: "text", title: "2027年最期待哪位配音演员上线新剧？", placeholder: "填写 CV 名字", upload: 1, uploadHint: "上传头像，嵌进那颗许愿星" },
-  { n: 8, type: "palette", title: "喜欢什么配色的圣诞树？" },
-  { n: 9, type: "text", title: "圣诞节必听的剧集是？", placeholder: "填写剧名", upload: 1, uploadHint: "上传封面，挂在铃铛下的小圆牌" },
+  { n: 8, type: "text", title: "圣诞节必听的剧集是？", placeholder: "填写剧名", upload: 1, uploadHint: "上传封面，挂在铃铛下的小圆牌" },
+  { n: 9, type: "palette", title: "喜欢什么配色的圣诞树？" },
   { n: 10, type: "nick", title: "请填写您的昵称，生成专属你的广播剧圣诞树。", placeholder: "例如：小满" },
 ];
 
@@ -625,11 +625,11 @@ function renderQuestion() {
       const p = PALETTES[k];
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "pal-card" + (A.q8 === k ? " sel" : "");
+      b.className = "pal-card" + (A.q9 === k ? " sel" : "");
       b.innerHTML = `<div class="pal-dots">${p.swatch.map((c) => `<i style="background:${c}"></i>`).join("")}</div>
         <div class="pal-name">${esc(p.name)}</div>`;
       b.onclick = () => {
-        A.q8 = k;
+        A.q9 = k;
         Array.from(grid.children).forEach((el) => el.classList.remove("sel"));
         b.classList.add("sel");
         saveState();
@@ -997,10 +997,18 @@ const SLOTS = {
   bell: { x: 94, y: 226 },
 };
 
+/* 补充小挂饰的位置：围绕树枝分布，尽量避开主要造型。 */
+const FILLER_SLOTS = [
+  {x:132,y:132},{x:222,y:145},{x:105,y:185},{x:252,y:191},
+  {x:145,y:218},{x:214,y:232},{x:118,y:270},{x:238,y:288},
+  {x:158,y:309},{x:204,y:327},{x:129,y:345},{x:230,y:350},
+  {x:178,y:185},{x:180,y:276},{x:95,y:312},{x:265,y:245},
+];
+
 function buildItems() {
   const items = [];
-  const styleBitsHtml = styleBits(A.q2, PALETTES[A.q8] || PALETTES.classic);
-  const pal = PALETTES[A.q8] || PALETTES.classic;
+  const styleBitsHtml = styleBits(A.q2, PALETTES[A.q9] || PALETTES.classic);
+  const pal = PALETTES[A.q9] || PALETTES.classic;
 
   /* Q1 → 树顶星 + 剧名旗 */
   const q1Val = A.q1c === "其他（可自行填写）" ? (A.q1t || "") : (A.q1c || "");
@@ -1043,16 +1051,41 @@ function buildItems() {
   if (A.q7t && !A.skipped.includes(7)) {
     items.push(wishNode(SLOTS.wish.x, SLOTS.wish.y, pal, A.q7img, A.q7t, `Q7 · 2027 期待：${A.q7t}`));
   }
-  /* Q9 → 铃铛 */
-  if (A.q9t && !A.skipped.includes(9)) {
-    items.push(bellNode(SLOTS.bell.x, SLOTS.bell.y, pal, A.q9img, A.q9t, `Q9 · 圣诞必听：${A.q9t}`));
+  /* Q8 → 铃铛 */
+  if (A.q8t && !A.skipped.includes(8)) {
+    items.push(bellNode(SLOTS.bell.x, SLOTS.bell.y, pal, A.q8img, A.q8t, `Q8 · 圣诞必听：${A.q8t}`));
+  }
+
+  /* 树枝装饰补位：答案较少时重复已填写内容，空白位则放彩球、星星和雪花。 */
+  const answerSeeds = [
+    q1Val,
+    ...(A.q3n || []).filter(Boolean).slice(0, 5),
+    A.q4t, A.q5t, A.q6t, A.q7t, A.q8t,
+  ].filter((value) => value && String(value).trim());
+  const fillerCount = 12;
+  for (let i = 0; i < fillerCount; i++) {
+    const s = FILLER_SLOTS[i];
+    const color = pal.balls[i % pal.balls.length];
+    if (answerSeeds.length) {
+      const value = answerSeeds[i % answerSeeds.length];
+      items.push(ballNode(s.x, s.y, 8, color, null, value, `树枝装饰：${value}`, `filler-${i}`));
+    } else {
+      const mark = i % 3;
+      if (mark === 0) {
+        items.push(`<path class="hit" data-tip="圣诞装饰：星星" d="${starPath(s.x, s.y, 8, 3.5)}" fill="${pal.accent}" stroke="#FFFDFA" stroke-width="1" />`);
+      } else if (mark === 1) {
+        items.push(`<circle class="hit" data-tip="圣诞装饰：彩灯球" cx="${s.x}" cy="${s.y}" r="7" fill="${color}" stroke="#FFFDFA" stroke-width="1.5" />`);
+      } else {
+        items.push(snowFlake(s.x, s.y, 7));
+      }
+    }
   }
 
   return { items, styleBitsHtml };
 }
 
 function renderResult() {
-  const pal = PALETTES[A.q8] || PALETTES.classic;
+  const pal = PALETTES[A.q9] || PALETTES.classic;
   const { items, styleBitsHtml } = buildItems();
   const nick = (A.q10 || "").trim();
   $("#result-title").textContent = `${nick || "无名氏"}的圣诞树`;
@@ -1185,7 +1218,7 @@ $("#btn-save").onclick = async () => {
   document.head.appendChild(st);
 
   loadState();
-  if (!A.q8) A.q8 = "classic";
+  if (!A.q9) A.q9 = "classic";
   renderHomeTree();
   show("home");
 })();
