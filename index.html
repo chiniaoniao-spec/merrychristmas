@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="description" content="回答 9 个问题，即刻装饰你的专属广播剧圣诞树。把 2026 年听过的剧、喜欢的声音，挂到圣诞树上。" />
+<meta name="description" content="回答 10 个问题，即刻装饰你的专属广播剧圣诞树。把 2026 年听过的剧、喜欢的声音，挂到圣诞树上。" />
 <meta property="og:title" content="广播剧人的圣诞树" />
 <title>广播剧人的圣诞树</title>
 <style>
@@ -458,12 +458,9 @@ const PALETTES = {
     accent: "#D9CBB0", lights: "#FFFFFF", swatch: ["#C9CDD2", "#FAFAF8", "#D9CBB0"],
   },
   retro: {
-    name: "复古七彩", tree: "#7F9377", dark: "#66795F", trunk: "#96795E",
-    balls: ["#B0766A", "#D2B26F", "#7F9377", "#93A6B4", "#B4919A"],
-    accent: "#D2B26F", lights: "#EDE0B4", swatch: ["#B0766A", "#D2B26F", "#7F9377"],
   },
 };
-const PAL_ORDER = ["classic", "pink", "macaron", "silver", "retro"];
+const PAL_ORDER = ["classic", "pink", "macaron", "silver"];
 
 /* ---------------------- 4. 题目定义（文案逐字照搬） ---------------------- */
 const QS = [
@@ -481,9 +478,9 @@ const QS = [
   { n: 4, type: "text", title: "2026年追剧体验最好的是哪一部剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传海报，会做成姜饼人挂件上的徽章" },
   { n: 5, type: "text", title: "圣诞月在听的是什么剧？", placeholder: "填写剧名", upload: 1, uploadHint: "上传图片，做成拐杖糖上的圆徽章", key: "q6" },
   { n: 6, type: "text", title: "2027年最期待哪位配音演员上线新剧？", placeholder: "填写 CV 名字", upload: 1, uploadHint: "上传头像，嵌进那颗许愿星", key: "q7" },
-{ n: 7, type: "choiceOther", title: "圣诞节必听的剧集是？", opts: ["使坏", "触礁", "重置年", "冬日迟", "星期天的病人", "其他（可自行填写）"], otherHint: "请输入剧名", upload: 1, uploadHint: "上传封面，挂在铃铛下的小圆牌", key: "q8" },
-   { n: 8, type: "palette", title: "喜欢什么配色的圣诞树？" }, 
-  { n: 9, type: "nick", title: "请填写您的昵称，生成专属你的广播剧圣诞树。", placeholder: "例如：冬至" },
+  { n: 7, type: "choiceOther", title: "圣诞节必听的剧集是？", opts: ["使坏", "触礁", "重置年", "冬日迟", "星期天的病人", "其他（可自行填写）"], otherHint: "请输入剧名", upload: 1, uploadHint: "上传封面，挂在铃铛下的小圆牌", key: "q8" },
+  { n: 8, type: "palette", title: "你喜欢什么配色的圣诞树" },
+  { n: 9, type: "nick", title: "请填写您的昵称，生成专属你的广播剧圣诞树。", placeholder: "例如：小满" },
 ];
 
 /* ---------------------- 5. 画面切换 ---------------------- */
@@ -1056,9 +1053,12 @@ function buildItems() {
 
   const answersWithText = [q1Val, ...names, A.q4t, A.q6t, A.q7t, q8Val];
   if (answersWithText.some((value) => String(value || "").includes("触礁"))) {
-    // 选择或填写的任一答案提到“触礁”，就在树冠右下枝条上加一只小企鹅。
-    const x = 268, y = 325;
-    items.push(`<g class="hit" data-tip="触礁彩蛋：小企鹅"><ellipse cx="${x}" cy="${y}" rx="8" ry="11" fill="#4D5960" stroke="#FFFDFA" stroke-width="1"/><ellipse cx="${x}" cy="${y + 2}" rx="4.7" ry="7" fill="#FFFDFA"/><circle cx="${x - 2}" cy="${y - 3}" r=".8" fill="#fff"/><circle cx="${x + 2}" cy="${y - 3}" r=".8" fill="#fff"/><path d="M ${x - 1} ${y} l 4 1" stroke="#D2A65F" stroke-width="1.4"/><path d="M ${x - 7} ${y + 1} q 7 4 14 0" fill="none" stroke="#C77D5B" stroke-width="2"/><path d="M ${x - 3} ${y + 11} h 2 M ${x + 1} ${y + 11} h 2" stroke="#D2A65F" stroke-width="1.4"/></g>`);
+    // 触发时显示两只幼年帝企鹅彩蛋：蓝围巾与粉围巾。
+    for (const [x, scarf] of [[250, "#91B6D0"], [270, "#D9A6B2"]]) {
+      const y = 325;
+      const name = scarf === "#91B6D0" ? "周时也" : "我叫林喻之";
+      items.push(`<g class="hit" data-tip="小企鹅：${name}"><ellipse cx="${x}" cy="${y}" rx="7" ry="9" fill="#4D5960" stroke="#FFFDFA" stroke-width="1"/><ellipse cx="${x}" cy="${y + 2}" rx="4.2" ry="5.7" fill="#FFFDFA"/><circle cx="${x - 1.7}" cy="${y - 2.5}" r=".65" fill="#fff"/><circle cx="${x + 1.7}" cy="${y - 2.5}" r=".65" fill="#fff"/><path d="M ${x - 1} ${y} l 3 1" stroke="#D2A65F" stroke-width="1.2"/><path d="M ${x - 6} ${y + 2} q 6 3 12 0 l -1 2 q -5 3 -10 0 z" fill="${scarf}"/><path d="M ${x + 3} ${y + 3} l 2 5 l -3 -1" fill="${scarf}"/><path d="M ${x - 3} ${y + 9} h 2 M ${x + 1} ${y + 9} h 2" stroke="#D2A65F" stroke-width="1.2"/></g>`);
+    }
   }
 
   /* 树枝填入轻巧的圣诞彩球、星星、雪花、雪人和企鹅。 */
@@ -1077,7 +1077,7 @@ function buildItems() {
       } else if (mark === 3) {
         items.push(`<g class="hit" data-tip="圣诞装饰：雪人"><circle cx="${s.x}" cy="${s.y + 3}" r="5.5" fill="#FFFDFA" stroke="#A8B5C4" stroke-width=".8"/><circle cx="${s.x}" cy="${s.y - 3}" r="3.8" fill="#FFFDFA" stroke="#A8B5C4" stroke-width=".8"/><circle cx="${s.x - 1.2}" cy="${s.y - 4}" r=".5" fill="#4A4642"/><circle cx="${s.x + 1.2}" cy="${s.y - 4}" r=".5" fill="#4A4642"/><path d="M ${s.x} ${s.y - 2.5} l 3 1" stroke="#C77D5B" stroke-width=".8"/></g>`);
       } else {
-        items.push(`<g class="hit" data-tip="圣诞装饰：小企鹅"><ellipse cx="${s.x}" cy="${s.y}" rx="5.5" ry="7" fill="#4D5960"/><ellipse cx="${s.x}" cy="${s.y + 1}" rx="3.2" ry="4.5" fill="#FFFDFA"/><circle cx="${s.x - 1.5}" cy="${s.y - 1.5}" r=".6" fill="#fff"/><circle cx="${s.x + 1.5}" cy="${s.y - 1.5}" r=".6" fill="#fff"/><path d="M ${s.x - 1} ${s.y + 7} h 2" stroke="#D2A65F" stroke-width="1.2"/></g>`);
+        items.push(`<g class="hit" data-tip="圣诞装饰：棒棒糖"><path d="M ${s.x} ${s.y + 7} v 5" stroke="#B79B78" stroke-width="1.5"/><circle cx="${s.x}" cy="${s.y - 1}" r="7" fill="#F4D6D1" stroke="#FFFDFA" stroke-width="1.3"/><path d="M ${s.x - 5} ${s.y - 1} q 5 -5 10 0 q -5 5 -10 0" fill="none" stroke="#C77D5B" stroke-width="1.5"/><circle cx="${s.x}" cy="${s.y - 1}" r="2" fill="#E8C98B"/></g>`);
       }
     }
   }
@@ -1090,9 +1090,7 @@ function renderResult() {
   const { items, styleBitsHtml } = buildItems();
   const nick = (A.q10 || "").trim();
   $("#result-title").textContent = `${nick || "无名氏"}的圣诞树`;
-  $("#result-sub").textContent = nick
-    ? `「${nick}」的广播剧圣诞记忆，都在这棵树上了`
-    : "你的广播剧圣诞记忆，都在这棵树上了";
+  $("#result-sub").textContent = "一年的广播剧印记，都在这棵树上了";
 
   const svg = $("#result-tree");
   svg.innerHTML = treeSVG({ pal, items: items.concat([styleBitsHtml || ""]), nick });
@@ -1224,6 +1222,12 @@ $("#btn-save").onclick = async () => {
     ctx.fillStyle = "#F7F4EF";
     ctx.fillRect(0, 0, 720, 960);
     ctx.drawImage(img, 0, 0, 720, 960);
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#77736B";
+    ctx.font = "18px sans-serif";
+    ctx.fillText("©️弥兔文化", 360, 944);
+    ctx.restore();
     const url = cv.toDataURL("image/png");
     const a = document.createElement("a");
     a.href = url;
